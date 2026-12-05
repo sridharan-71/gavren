@@ -64,6 +64,15 @@ export interface Dashboard {
   recentDeclines: { orderId: string; ref: string; hub: string; reason: string; at: string }[];
   liveDemoOrderId: string | null;
   counts: { draft: number; promised: number; in_production: number; delivered: number; cancelled: number };
+  /** Chart data for active orders, read from the daily logs and inspections (no estimates). */
+  charts: {
+    hubs: { code: HubCode; name: string; component: string }[];
+    /** Last 10 logged days: daily work (good pieces at each hub's first step) and complete kits packed. */
+    daily: { date: string; good: Partial<Record<HubCode, number>>; packed: number }[];
+    /** Good parts per hub across in-production orders, against the kits those orders need. */
+    hubTotals: { code: HubCode; good: number; target: number }[];
+    quality: { passed: number; failed: number };
+  };
 }
 
 export async function getDashboard(db: Db, enterpriseId: string): Promise<Dashboard> {
@@ -76,6 +85,7 @@ export async function getDashboard(db: Db, enterpriseId: string): Promise<Dashbo
   const counts = { draft: 0, promised: 0, in_production: 0, delivered: 0, cancelled: 0 };
   orders.forEach((o) => counts[o.status]++);
   const live = orders.find((o) => o.status === "in_production" && o.dataOrigin === "synthetic" && o.lastLogDate) ?? null;
+  const charts = await dashboardCharts(db, enterpriseId, orders.filter((o) => o.status === "in_production" || o.status === "promised").reduce((a, o) => a + o.qty, 0));
   return {
     enterpriseName: ent?.name ?? "", synthetic: ent?.data_origin === "synthetic",
     active: orders.filter((o) => o.status === "draft" || o.status === "promised" || o.status === "in_production"),
@@ -84,5 +94,37 @@ export async function getDashboard(db: Db, enterpriseId: string): Promise<Dashbo
       .map((e) => ({ orderId: e.orderId!, ref: orderRef(e.orderId!), hub: String(e.payload.hub ?? ""), reason: String(e.payload.reason ?? ""), at: e.createdAt })),
     liveDemoOrderId: live?.id ?? null,
     counts,
+    charts,
   };
+}
+
+async function dashboardCharts(db: Db, enterpriseId: string, target: number): Promise<Dashboard["charts"]> {
+  const hubs = (await db.query<{ code: HubCode; name: string; component: string }>(
+    `select code, name, component from hub where enterprise_id = $1 order by code`, [enterpriseId])).rows;
+  const active = `o.enterprise_id = $1 and o.status in ('promised','in_production')`;
+  // Good parts = done − rejected at the last step each hub has logged for that order.
+  const good = (await db.query<{ d: string; hub: HubCode; good: number }>(
+    `with last as (select s.order_id, s.hub_code, max(s.stage_index) m from stage_log s join orders o on o.id = s.order_id where ${active} group by 1, 2)
+     select s.log_date::text d, s.hub_code hub, sum(s.done - s.rejected)::int good
+       from stage_log s join last l on l.order_id = s.order_id and l.hub_code = s.hub_code and l.m = s.stage_index
+      group by 1, 2`, [enterpriseId])).rows;
+  // Daily work uses each hub's first step: later steps can run in batches (e.g. kiln firing days), which would
+  // make one day look like a spike. Finished parts (last step) are used for the totals instead.
+  const work = (await db.query<{ d: string; hub: HubCode; good: number }>(
+    `select s.log_date::text d, s.hub_code hub, sum(s.done - s.rejected)::int good from stage_log s join orders o on o.id = s.order_id
+      where ${active} and s.stage_index = 0 group by 1, 2`, [enterpriseId])).rows;
+  const packs = (await db.query<{ d: string; packed: number }>(
+    `select p.log_date::text d, sum(p.packed)::int packed from pack_log p join orders o on o.id = p.order_id where ${active} group by 1`, [enterpriseId])).rows;
+  const dates = [...new Set([...work.map((g) => g.d), ...packs.map((p) => p.d)])].sort().slice(-10);
+  const daily = dates.map((date) => ({
+    date,
+    good: Object.fromEntries(work.filter((g) => g.d === date).map((g) => [g.hub, num(g.good)])) as Partial<Record<HubCode, number>>,
+    packed: num(packs.find((p) => p.d === date)?.packed ?? 0),
+  }));
+  const allGood = good; // totals use every logged day, not only the last 10
+  const hubTotals = hubs.map((h) => ({ code: h.code, good: allGood.filter((g) => g.hub === h.code).reduce((a, g) => a + num(g.good), 0), target }));
+  const q = (await db.query<{ passed: number; failed: number }>(
+    `select count(*) filter (where l.result = 'accepted')::int passed, count(*) filter (where l.result = 'rejected')::int failed
+       from inspection_lot l join orders o on o.id = l.order_id where ${active}`, [enterpriseId])).rows[0];
+  return { hubs, daily, hubTotals, quality: { passed: num(q?.passed ?? 0), failed: num(q?.failed ?? 0) } };
 }

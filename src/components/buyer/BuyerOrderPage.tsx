@@ -1,6 +1,6 @@
 // Read-only buyer page body. Server component: renders only BuyerOrderView fields.
 import type { BuyerOrderView } from "@/contracts";
-import { chanceWords, PromiseMeter, QtyBar } from "@/components/viz";
+import { chanceWords, HUB_COLOR, PromiseMeter, QtyBar } from "@/components/viz";
 
 const day = (iso: string | null) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "not set");
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "not yet");
@@ -70,7 +70,7 @@ export function BuyerOrderPage({ view }: { view: BuyerOrderView }) {
             <h3 className="text-[15px] font-semibold text-ink">Parts made so far</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-muted">Each kit needs one part from every workshop. A kit counts as complete only when all parts are ready and it is packed, so these numbers are larger than the kits packed above.</p>
             <div className="mt-4 space-y-4">
-              {view.progress.byHub.map((h) => <QtyBar key={h.name} label={h.component} sub={h.name} value={h.madeGood} total={view.qty} />)}
+              {view.progress.byHub.map((h, i) => <QtyBar key={h.name} color={HUB_COLOR[["A", "B", "C"][i]]} label={h.component} sub={h.name} value={h.madeGood} total={view.qty} />)}
             </div>
           </div>
         ) : <p className="mt-4 text-[15px] text-muted">No production logged yet.</p>}

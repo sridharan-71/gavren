@@ -20,17 +20,17 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Card({ title, subtitle, actions, children, className = "", pad = true }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={`rounded-xl border border-line bg-card shadow-[var(--shadow-card)] ${className}`}>
+    <section className={`rounded-2xl border border-line bg-card ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft px-5 py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-1">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
+            {title && <h2 className="text-[16px] font-semibold text-ink">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={pad ? "p-5" : ""}>{children}</div>
+      <div className={pad ? "p-5" : title || actions ? "mt-4 border-t border-line-soft" : ""}>{children}</div>
     </section>
   );
 }

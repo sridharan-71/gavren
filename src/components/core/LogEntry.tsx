@@ -138,7 +138,7 @@ export function LogEntry({ order, refText, input, logs, today }: { order: Order;
                   </div>
                   {x.rejected > x.done ? <p className="mt-1.5 text-sm font-medium text-bad">{L.fix}</p>
                     : x.done > 0 && <p className="num mt-1.5 text-sm text-ok">{L.good}: <b>{x.done - x.rejected}</b></p>}
-                  <label className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm text-muted"><input type="checkbox" className="h-5 w-5 accent-[#33449a]" checked={x.starved} onChange={(e) => upd(hi, k, "starved", e.target.checked)} />{L.starved}</label>
+                  <label className="mt-2 inline-flex min-h-10 items-center gap-2 text-sm text-muted"><input type="checkbox" className="h-5 w-5 accent-[#4f46e5]" checked={x.starved} onChange={(e) => upd(hi, k, "starved", e.target.checked)} />{L.starved}</label>
                 </fieldset>
               );
             })}

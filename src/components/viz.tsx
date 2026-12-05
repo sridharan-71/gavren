@@ -111,8 +111,8 @@ export function ForecastHistory({ points, threshold }: { points: { at: string; p
 }
 
 /** A labelled horizontal bar: value of total, optional second segment (e.g. rejected) and an optional plan marker. */
-export function QtyBar({ label, sub, value, total, second, secondLabel, plan, planLabel, tone = "accent" }: {
-  label: ReactNode; sub?: ReactNode; value: number; total: number; second?: number; secondLabel?: string; plan?: number; planLabel?: string; tone?: "accent" | "ok";
+export function QtyBar({ label, sub, value, total, second, secondLabel, plan, planLabel, tone = "accent", color }: {
+  label: ReactNode; sub?: ReactNode; value: number; total: number; second?: number; secondLabel?: string; plan?: number; planLabel?: string; tone?: "accent" | "ok"; color?: string;
 }) {
   const w = (v: number) => `${Math.min(100, Math.max(0, (v / Math.max(1, total)) * 100))}%`;
   return (
@@ -122,13 +122,13 @@ export function QtyBar({ label, sub, value, total, second, secondLabel, plan, pl
         <div className="num text-sm text-ink"><b>{value.toLocaleString("en-IN")}</b> <span className="text-muted">of {total.toLocaleString("en-IN")}</span></div>
       </div>
       <div className="relative mt-1.5 flex h-3 overflow-hidden rounded-full bg-line-soft">
-        <div className={tone === "ok" ? "bg-ok" : "bg-accent"} style={{ width: w(value) }} />
-        {second !== undefined && second > 0 && <div className="bg-bad/70" style={{ width: w(second) }} title={secondLabel} />}
+        <div className={color ? "" : tone === "ok" ? "bg-ok" : "bg-accent"} style={{ width: w(value), background: color }} />
+        {second !== undefined && second > 0 && <div className="bg-[#9aa3b2]" style={{ width: w(second) }} title={secondLabel} />}
         {plan !== undefined && <div className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: w(plan) }} title={planLabel} />}
       </div>
       {(second !== undefined && second > 0) || plan !== undefined ? (
         <div className="mt-1 flex flex-wrap gap-x-4 text-[12px] text-muted">
-          {second !== undefined && second > 0 && <span><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-bad/70" aria-hidden />{second.toLocaleString("en-IN")} {secondLabel ?? "rejected"}</span>}
+          {second !== undefined && second > 0 && <span><span className="mr-1 inline-block h-2 w-2 rounded-sm bg-[#9aa3b2]" aria-hidden />{second.toLocaleString("en-IN")} {secondLabel ?? "rejected"}</span>}
           {plan !== undefined && <span><span className="mr-1 inline-block h-2.5 w-0.5 bg-ink align-middle" aria-hidden />{planLabel}</span>}
         </div>
       ) : null}
@@ -153,5 +153,139 @@ export function Journey({ steps, current }: { steps: string[]; current: number }
         );
       })}
     </ol>
+  );
+}
+
+// ---------- dashboard charts (reference-style: KPI cards, grouped bars, donut, target bars) ----------
+
+export const HUB_COLOR: Record<string, string> = { A: "var(--color-hub-a)", B: "var(--color-hub-b)", C: "var(--color-hub-c)" };
+export const HUB_SOFT: Record<string, string> = { A: "var(--color-hub-a-50)", B: "var(--color-hub-b-50)", C: "var(--color-hub-c-50)" };
+
+/** Tiny area chart for a KPI card. Needs 2+ real points; otherwise nothing is drawn. */
+export function Sparkline({ values, color = "var(--color-accent)" }: { values: number[]; color?: string }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1), min = Math.min(...values, 0);
+  const pt = (v: number, i: number) => `${(i / (values.length - 1)) * 100},${36 - ((v - min) / (max - min || 1)) * 32}`;
+  const line = values.map((v, i) => pt(v, i)).join(" ");
+  const id = `sp${values.join("_").slice(0, 24)}${color.length}`;
+  return (
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-12 w-28" aria-hidden>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.25" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+      <polygon points={`0,40 ${line} 100,40`} fill={`url(#${id})`} />
+      <polyline points={line} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function KpiCard({ icon, tint, label, value, sub, trend, spark, sparkColor }: {
+  icon: ReactNode; tint: string; label: string; value: ReactNode; sub?: ReactNode;
+  trend?: { text: string; good: boolean } | null; spark?: number[]; sparkColor?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-line bg-card p-5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: tint }}>{icon}</span>
+        {trend && <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${trend.good ? "bg-ok-50 text-ok" : "bg-bad-50 text-bad"}`}>{trend.text}</span>}
+      </div>
+      <div className="mt-4 text-[13px] text-muted">{label}</div>
+      <div className="flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <div className="num mt-1 text-[28px] font-semibold leading-tight tracking-tight text-ink">{value}</div>
+          {sub && <div className="mt-0.5 text-[12px] text-muted">{sub}</div>}
+        </div>
+        {spark && <Sparkline values={spark} color={sparkColor} />}
+      </div>
+    </div>
+  );
+}
+
+/** Grouped vertical bars per day with a hover/focus tooltip. Each series keeps one colour. */
+export function GroupedBars({ days, series }: { days: { label: string; values: Record<string, number> }[]; series: { key: string; label: string; color: string }[] }) {
+  const max = Math.max(1, ...days.flatMap((d) => series.map((s) => d.values[s.key] ?? 0)));
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const top = Math.ceil(max / step) * step;
+  const ticks = [top, top / 2, 0];
+  return (
+    <div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {series.map((s) => <span key={s.key} className="inline-flex items-center gap-1.5 text-[13px] text-muted"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} aria-hidden />{s.label}</span>)}
+      </div>
+      <div className="mt-4 flex gap-3">
+        <div className="relative w-8 shrink-0 text-right text-[11px] text-subtle" aria-hidden>
+          {ticks.map((t, i) => <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${(i / (ticks.length - 1)) * 100}%` }}>{t.toLocaleString("en-IN")}</span>)}
+        </div>
+        <div className="relative h-52 flex-1">
+          {ticks.map((t, i) => <div key={t} className="absolute inset-x-0 border-t border-dashed border-line" style={{ top: `${(i / (ticks.length - 1)) * 100}%` }} aria-hidden />)}
+          <div className="absolute inset-0 flex items-end justify-around gap-1">
+            {days.map((d) => (
+              <div key={d.label} tabIndex={0} className="group relative flex h-full flex-1 items-end justify-center gap-[3px] rounded-md outline-none hover:bg-line-soft/60 focus:bg-line-soft/60"
+                aria-label={`${d.label}: ${series.map((s) => `${s.label} ${d.values[s.key] ?? 0}`).join(", ")}`}>
+                {series.map((s) => (
+                  <div key={s.key} className="w-full max-w-[14px] rounded-t-[4px]" style={{ height: `${((d.values[s.key] ?? 0) / top) * 100}%`, background: s.color }} />
+                ))}
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max -translate-x-1/2 rounded-lg border border-line bg-card px-3 py-2 text-[12px] shadow-[var(--shadow-pop)] group-hover:block group-focus:block">
+                  <div className="mb-1 font-semibold text-ink">{d.label}</div>
+                  {series.map((s) => <div key={s.key} className="flex items-center gap-1.5 text-muted"><span className="h-2 w-2 rounded-sm" style={{ background: s.color }} />{s.label}: <b className="num text-ink">{(d.values[s.key] ?? 0).toLocaleString("en-IN")}</b></div>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="ml-11 mt-2 flex justify-around text-[11px] text-subtle">{days.map((d) => <span key={d.label} className="flex-1 text-center">{d.label}</span>)}</div>
+    </div>
+  );
+}
+
+/** Donut with a centre total and a legend. */
+export function Donut({ segments, centerLabel }: { segments: { label: string; value: number; color: string }[]; centerLabel: string }) {
+  const total = segments.reduce((a, s) => a + s.value, 0);
+  const R = 15.915; // circumference 100
+  let offset = 25;
+  return (
+    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col">
+      <div className="relative h-40 w-40 shrink-0">
+        <svg viewBox="0 0 42 42" className="h-full w-full -rotate-0" role="img" aria-label={segments.map((s) => `${s.label} ${s.value}`).join(", ")}>
+          <circle cx="21" cy="21" r={R} fill="none" stroke="var(--color-line-soft)" strokeWidth="5" />
+          {total > 0 && segments.map((s) => {
+            const len = (s.value / total) * 100;
+            const el = <circle key={s.label} cx="21" cy="21" r={R} fill="none" stroke={s.color} strokeWidth="5" strokeDasharray={`${len} ${100 - len}`} strokeDashoffset={offset} />;
+            offset -= len;
+            return el;
+          })}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="num text-2xl font-semibold text-ink">{total}</div>
+          <div className="text-[11px] text-muted">{centerLabel}</div>
+        </div>
+      </div>
+      <ul className="w-full space-y-2">
+        {segments.map((s) => (
+          <li key={s.label} className="flex items-center justify-between text-[13px]">
+            <span className="inline-flex items-center gap-2 text-ink"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.label}</span>
+            <span className="num text-muted"><b className="text-ink">{s.value}</b>{total ? ` (${Math.round((s.value / total) * 100)}%)` : ""}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** "Budget performance" style rows: coloured bar of value against a target. */
+export function TargetBars({ rows }: { rows: { label: string; sub?: string; value: number; target: number; color: string }[] }) {
+  return (
+    <ul className="space-y-5">
+      {rows.map((r) => (
+        <li key={r.label}>
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
+            <span className="min-w-0 truncate font-medium text-ink">{r.label}{r.sub && <span className="ml-1.5 font-normal text-muted">{r.sub}</span>}</span>
+            <span className="num shrink-0 text-muted"><b className="text-ink">{r.value.toLocaleString("en-IN")}</b> / {r.target.toLocaleString("en-IN")}</span>
+          </div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line-soft">
+            <div className="h-full rounded-full" style={{ width: `${Math.min(100, (r.value / Math.max(1, r.target)) * 100)}%`, background: r.color }} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

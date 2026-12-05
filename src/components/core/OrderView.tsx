@@ -9,7 +9,7 @@ import { n, safeQty } from "@/lib/display";
 import { api, ApiCallError, newId } from "@/lib/api";
 import { OrderQualityPanel } from "@/components/quality/OrderQualityPanel";
 import { Alert, Btn, Card, Disclosure, InfoTip, SynthBanner, useToast } from "@/components/ui";
-import { ChanceHeadline, ForecastHistory, Journey, PromiseMeter, QtyBar, chanceTone } from "@/components/viz";
+import { ChanceHeadline, ForecastHistory, GroupedBars, HUB_COLOR, Journey, PromiseMeter, QtyBar, chanceTone } from "@/components/viz";
 import { eventText, fmtWhen, LinkBtn, RefTag, StatusBadge } from "./bits";
 import { PromiseSection } from "./PromiseSection";
 import { HubsSection } from "./HubsSection";
@@ -225,7 +225,7 @@ function Production({ detail, today }: { detail: OrderDetail; today: string }) {
     const last = h.stages.length - 1;
     const rows = logs.stages.filter((s) => s.hubCode === CODES[hi]);
     const atLast = rows.filter((s) => s.stageIndex === last);
-    return { name: h.name, component: h.component, good: atLast.reduce((a, s) => a + s.done - s.rejected, 0), rejected: rows.reduce((a, s) => a + s.rejected, 0) };
+    return { code: CODES[hi], name: h.name, component: h.component, good: atLast.reduce((a, s) => a + s.done - s.rejected, 0), rejected: rows.reduce((a, s) => a + s.rejected, 0) };
   });
   const open = order.status === "promised" || order.status === "in_production";
 
@@ -239,11 +239,18 @@ function Production({ detail, today }: { detail: OrderDetail; today: string }) {
             <h3 className="text-[13px] font-medium text-muted">Good parts made at each hub</h3>
             <p className="mt-0.5 text-[13px] text-muted">A kit needs one part from every hub, so kits packed can only follow the slowest hub.</p>
             <div className="mt-4 space-y-5">
-              {hubs.map((h) => <QtyBar key={h.name} label={h.name} sub={h.component} value={h.good} total={order.qty} second={h.rejected} secondLabel="rejected at any stage" plan={pace} planLabel={pace !== undefined ? "Even pace" : undefined} />)}
+              {hubs.map((h) => <QtyBar key={h.name} color={HUB_COLOR[h.code]} label={h.name} sub={h.component} value={h.good} total={order.qty} second={h.rejected} secondLabel="rejected at any stage" plan={pace} planLabel={pace !== undefined ? "Even pace" : undefined} />)}
             </div>
           </div>
         </div>
       </Card>
+
+      {logDates.length > 1 && (
+        <Card title="Work done each day" subtitle="Good pieces (finished minus rejected) at each hub's first step. Hover or tap a day for numbers.">
+          <GroupedBars days={logDates.slice(-10).map((d) => ({ label: fmt(d), values: Object.fromEntries(CODES.slice(0, baseInput.hubs.length).map((c) => { const r = logs.stages.find((s) => s.date === d && s.hubCode === c && s.stageIndex === 0); return [c, r ? r.done - r.rejected : 0]; })) }))}
+            series={baseInput.hubs.map((h, i) => ({ key: CODES[i], label: `${h.name}, ${h.component.toLowerCase()}`, color: HUB_COLOR[CODES[i]] }))} />
+        </Card>
+      )}
 
       <section className="space-y-3" aria-labelledby="hubs-h">
         <h2 id="hubs-h" className="text-lg font-semibold text-ink">Work assigned to each hub</h2>
