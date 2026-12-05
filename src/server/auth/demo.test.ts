@@ -28,3 +28,16 @@ describe("public demo mode", async () => {
     expect((await db.query<{ c: number }>(`select count(*)::int c from orders`)).rows[0].c).toBe(counts.o);
   }, 60000);
 });
+
+describe("demo data ordering", async () => {
+  const db = await createTestDb();
+  afterAll(() => db.close());
+  it("gives the re-promise a later timestamp than the first promise, even though the demo is created in one transaction", async () => {
+    await ensureDemoData(db);
+    const rows = (await db.query<{ kind: string; t: string }>(
+      `select p.kind, p.created_at::text t from promise_snapshot p join orders o on o.id = p.order_id
+        where o.status = 'in_production' order by p.created_at`)).rows;
+    expect(rows.map((r) => r.kind)).toEqual(["initial", "repromise"]);
+    expect(rows[1].t > rows[0].t).toBe(true);
+  }, 60000);
+});

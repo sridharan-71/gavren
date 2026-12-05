@@ -84,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
           ) : (
             <div className="flex justify-center" title="Synthetic demo data"><FlaskConical className="h-4 w-4 text-violet-300" aria-label="Synthetic demo data" /></div>
           )}
-          {!me?.demo && <button onClick={signOut} title="Sign out" className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-400 hover:bg-side-2/60 hover:text-gray-100 ${collapsed ? "justify-center px-0" : ""}`}>
+          {me && !me.demo && <button onClick={signOut} title="Sign out" className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-400 hover:bg-side-2/60 hover:text-gray-100 ${collapsed ? "justify-center px-0" : ""}`}>
             <LogOut className="h-4 w-4" aria-hidden />{!collapsed && "Sign out"}
           </button>}
           <button onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-500 hover:bg-side-2/60 hover:text-gray-200 ${collapsed ? "justify-center px-0" : ""}`}>
@@ -100,7 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {MORE.map(({ href, label, Icon }) => (
             <Link key={href} href={href} aria-label={label} className={`flex h-10 w-10 items-center justify-center rounded-lg hover:bg-side-2 ${isOn(path, href) ? "text-white" : "text-gray-400"}`}><Icon className="h-4 w-4" /></Link>
           ))}
-          {!me?.demo && <button onClick={signOut} aria-label="Sign out" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-side-2"><LogOut className="h-4 w-4" /></button>}
+          {me && !me.demo && <button onClick={signOut} aria-label="Sign out" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-side-2"><LogOut className="h-4 w-4" /></button>}
         </div>
       </header>
 

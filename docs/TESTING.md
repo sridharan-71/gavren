@@ -9,13 +9,13 @@ npm run build        # production build (does not need a database)
 npm run test:e2e     # full lifecycle against a running server (BASE_URL, E2E_EMAIL, E2E_PASSWORD)
 ```
 
-## Unit and database tests (118)
+## Unit and database tests (119)
 | File | Tests | Covers |
 |---|---|---|
 | `src/engine/engine.test.ts` | 11 | Simulation acceptance tests |
 | `src/engine/integrity.test.ts` | 13 | Engine invariants and log validation |
 | `src/lib/parse.test.ts` | 2 | Rule-based order parsing |
-| `src/server/auth/demo.test.ts` | 2 | Demo mode switch; demo data created exactly once under concurrent first visits |
+| `src/server/auth/demo.test.ts` | 3 | Demo mode switch; demo data created exactly once under concurrent first visits; re-promise ordered after the first promise |
 | `src/server/auth/security.test.ts` | 7 | Cross-site write blocking; password hashing; tampered and expired sessions; database sign-in throttle (per email, per IP, IP stored hashed); migrations idempotent under concurrent runs |
 | `src/server/core/core.test.ts` | 15 | Orders (idempotent create, status rules), tenant isolation, promises equal a direct engine call, levers, hub decisions, logs (idempotency, corrections, impossible numbers), re-promise reasons, config |
 | `src/server/core/toDayLogs.test.ts` | 6 | Stored rows → engine day logs |
@@ -36,7 +36,7 @@ Buyer order → feasibility promise → hub allocation → decline/re-ask/accept
 |---|---|
 | Typecheck | clean |
 | ESLint | 0 errors, 3 warnings (unused variables in `src/engine`, left unchanged to preserve the engine) |
-| Unit + database tests | 16 files, 118 passed |
+| Unit + database tests | 16 files, 119 passed |
 | E2E, demo mode (`DEMO_MODE=1`), production server, `pg` driver, fresh database with no seed step | 30/30 (sign-in checks replaced by demo checks); first visit created the demo data in about 3 s |
 | Production build | compiled successfully without a database |
 | `npm audit` | 0 vulnerabilities |
