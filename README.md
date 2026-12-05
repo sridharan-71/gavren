@@ -32,6 +32,7 @@ npm run db:seed      # creates the synthetic demo enterprise and prints the demo
 npm run dev          # http://localhost:3000
 ```
 Sign in as `demo@gavren.local` / `gavren-demo`. These defaults work only when not in production.
+For a sign-in-free public demo, set `DEMO_MODE=1` (see `.env.example`): visitors go straight into the synthetic demo enterprise.
 
 Other commands:
 ```bash

@@ -23,6 +23,7 @@ Set these in **Vercel → your project → Settings → Environment Variables**.
 | `SESSION_SECRET` | **Yes** | Signs staff session cookies. 32+ random characters. Changing it signs everyone out. | Run `openssl rand -hex 32` on your Mac |
 | `DATABASE_URL_UNPOOLED` or `MIGRATION_DATABASE_URL` | Recommended (on your Mac, for migrations) | Direct (non-pooled) connection used by `db:migrate` / `db:seed` | Neon integration sets `DATABASE_URL_UNPOOLED`; or Neon Console → Connect → turn *Connection pooling* off. Supabase: *Direct connection* / *Session pooler*. |
 | `DATABASE_CA_CERT` | Only if TLS verification fails | CA certificate (PEM) of your database provider, for providers whose certificate is not from a public CA (for example Supabase) | Provider dashboard (Supabase: Database settings → SSL configuration → download certificate) |
+| `DEMO_MODE` | No | `1` = public demo: no sign-in page, every visitor uses the synthetic demo enterprise, which is created automatically on the first visit (no seeding needed). Anyone with the link can change the demo data. Unset it to require sign-in. | — |
 | `PG_POOL_MAX` | No | Connections per instance (default 3) | — |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Only when seeding production | Demo staff account created by `npm run db:seed` | Choose them; use a strong password |
 | `DEMO_SHARE_TOKEN` | No | Fixed buyer-link token (40+ base64url characters) for a stable demo URL | `openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '='` |
@@ -41,6 +42,8 @@ Neon's certificates are signed by a public CA, so no `DATABASE_CA_CERT` is neede
 Either way: set the Vercel function region to the same area as the database (**Settings → Functions → Function Region**) to keep queries fast.
 
 ## 4. Apply migrations and (optionally) seed — from your Mac
+With `DEMO_MODE=1` you only need the migrations: the demo data is created on the first visit.
+
 Run these in the project folder. Paste the connection strings only into your own terminal; never commit them.
 ```bash
 # 1. Schema (safe to repeat; never drops data; concurrent runs wait on a lock)

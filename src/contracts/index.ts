@@ -174,7 +174,7 @@ export const LoginBody = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
   password: z.string().min(1).max(200),
 }).strict();
-export interface Me { userId: string; email: string; enterpriseId: string; enterpriseName: string; synthetic: boolean }
+export interface Me { userId: string; email: string; enterpriseId: string; enterpriseName: string; synthetic: boolean; /** Public demo mode: no sign-in. */ demo: boolean }
 
 /** Everything the order page needs in one read. */
 export interface OrderDetail {

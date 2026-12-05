@@ -83,3 +83,4 @@ A command creates a `pending_update` (30 minutes) and the reply asks for YES. YE
   - EXIF, XMP and IPTC metadata (including GPS) is stripped.
   - Served with `nosniff` and a strict content security policy.
 - **Headers:** HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy` are set for every response.
+- **Public demo mode (`DEMO_MODE=1`):** visitors without a session get the synthetic demo enterprise's identity (`src/server/auth/demo.ts`). The demo data is created once, under an advisory lock, on the first visit. Every other check still applies: enterprise scoping, CSRF, buyer-link minimisation. Anyone with the link can change the demo data, so use it only for demos.

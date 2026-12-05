@@ -26,6 +26,11 @@ export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isApi = pathname.startsWith("/api/");
   if (crossSiteWrite(req)) return NextResponse.json({ error: { code: "FORBIDDEN", message: "Cross-site request blocked." } }, { status: 403 });
+  // Public demo mode: no sign-in page; the server gives sessionless visitors the demo enterprise.
+  if (process.env.DEMO_MODE === "1") {
+    if (pathname === "/login") { const url = req.nextUrl.clone(); url.pathname = "/"; url.search = ""; return NextResponse.redirect(url); }
+    return NextResponse.next();
+  }
   if ((isApi ? PUBLIC_API : PUBLIC_PAGES).some((r) => r.test(pathname))) return NextResponse.next();
   if (req.cookies.get(COOKIE)?.value) return NextResponse.next();
   if (isApi) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Please sign in." } }, { status: 401 });

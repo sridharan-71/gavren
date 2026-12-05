@@ -53,7 +53,11 @@ export function decodeSession(token: string | undefined, now = Date.now()): Sess
 }
 
 export async function getSession(): Promise<Session | null> {
-  return decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
+  const s = decodeSession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (s) return s;
+  // Public demo mode: visitors without a session work in the synthetic demo enterprise.
+  const { isDemoMode, demoSession } = await import("./demo");
+  return isDemoMode() ? demoSession() : null;
 }
 
 /** For route handlers: returns the session or throws UNAUTHORIZED. */

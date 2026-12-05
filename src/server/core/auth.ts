@@ -23,7 +23,7 @@ export async function getMe(db: Db, s: { userId: string; enterpriseId: string; e
   const r = await db.query<{ name: string; data_origin: string }>(
     `select e.name, e.data_origin from staff_user u join enterprise e on e.id = u.enterprise_id where u.id = $1 and e.id = $2`, [s.userId, s.enterpriseId]);
   if (!r.rows[0]) return null;
-  return { userId: s.userId, email: s.email, enterpriseId: s.enterpriseId, enterpriseName: r.rows[0].name, synthetic: r.rows[0].data_origin === "synthetic" };
+  return { userId: s.userId, email: s.email, enterpriseId: s.enterpriseId, enterpriseName: r.rows[0].name, synthetic: r.rows[0].data_origin === "synthetic", demo: process.env.DEMO_MODE === "1" };
 }
 
 /**

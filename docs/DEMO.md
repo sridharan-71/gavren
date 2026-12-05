@@ -5,7 +5,7 @@
 rm -rf .data && npm run db:seed   # fresh synthetic data; note the live order and buyer links it prints
 npm run dev
 ```
-- Sign in as `demo@gavren.local` / `gavren-demo`.
+- Sign in as `demo@gavren.local` / `gavren-demo`. On the public demo deployment (`DEMO_MODE=1`) there is no sign-in: open the URL and start.
 - Open the buyer link in a second browser tab (or on a phone) **before** going on stage.
 - Do not run `npm run test:e2e` on the demo database. It adds test orders.
 

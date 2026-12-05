@@ -78,14 +78,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-[12px] leading-snug text-gray-300">
               {me && <div className="mb-1 truncate font-medium text-white" title={me.enterpriseName}>{me.enterpriseName}</div>}
               {(!me || me.synthetic) && <><div className="mb-1 flex items-center gap-1.5 font-semibold text-violet-300"><FlaskConical className="h-3.5 w-3.5" aria-hidden />Synthetic demo data</div>Not Kottravai data.</>}
-              {me && <div className="mt-1.5 truncate text-gray-400">{me.email}</div>}
+              {me && !me.demo && <div className="mt-1.5 truncate text-gray-400">{me.email}</div>}
+              {me?.demo && <div className="mt-1.5 text-gray-400">Public demo: no sign-in, anyone with the link can try it.</div>}
             </div>
           ) : (
             <div className="flex justify-center" title="Synthetic demo data"><FlaskConical className="h-4 w-4 text-violet-300" aria-label="Synthetic demo data" /></div>
           )}
-          <button onClick={signOut} title="Sign out" className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-400 hover:bg-side-2/60 hover:text-gray-100 ${collapsed ? "justify-center px-0" : ""}`}>
+          {!me?.demo && <button onClick={signOut} title="Sign out" className={`flex h-10 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-400 hover:bg-side-2/60 hover:text-gray-100 ${collapsed ? "justify-center px-0" : ""}`}>
             <LogOut className="h-4 w-4" aria-hidden />{!collapsed && "Sign out"}
-          </button>
+          </button>}
           <button onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[13px] text-gray-500 hover:bg-side-2/60 hover:text-gray-200 ${collapsed ? "justify-center px-0" : ""}`}>
             {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden /> : <><PanelLeftClose className="h-4 w-4" aria-hidden />Collapse</>}
           </button>
@@ -99,7 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {MORE.map(({ href, label, Icon }) => (
             <Link key={href} href={href} aria-label={label} className={`flex h-10 w-10 items-center justify-center rounded-lg hover:bg-side-2 ${isOn(path, href) ? "text-white" : "text-gray-400"}`}><Icon className="h-4 w-4" /></Link>
           ))}
-          <button onClick={signOut} aria-label="Sign out" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-side-2"><LogOut className="h-4 w-4" /></button>
+          {!me?.demo && <button onClick={signOut} aria-label="Sign out" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-side-2"><LogOut className="h-4 w-4" /></button>}
         </div>
       </header>
 
