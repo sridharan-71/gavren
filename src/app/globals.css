@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Gavren design tokens. One accent (royal blue) + three status colours. */
+@theme {
+  --color-bg: #f7f8fa;
+  --color-card: #ffffff;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-subtle: #9ca3af;
+  --color-line: #e5e7eb;
+  --color-line-soft: #f1f2f4;
+  --color-side: #111827;
+  --color-side-2: #1f2937;
+  --color-accent: #4169e1;
+  --color-accent-600: #3457c4;
+  --color-accent-50: #eef2fd;
+  --color-ok: #2f7d55;
+  --color-ok-50: #ecf6f0;
+  --color-warn: #b26b00;
+  --color-warn-50: #fdf4e4;
+  --color-bad: #b4372f;
+  --color-bad-50: #fbeceb;
+  --color-info: #5b4bb7;
+  --color-info-50: #f1effb;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 1px 1px rgb(17 24 39 / 0.03);
+  --shadow-pop: 0 8px 24px rgb(17 24 39 / 0.12), 0 2px 6px rgb(17 24 39 / 0.08);
+}
+
+html, body { background: var(--color-bg); color: var(--color-ink); }
+body { font-feature-settings: "cv11", "ss01"; }
+.num { font-variant-numeric: tabular-nums; }
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.35; }
+
+/* Focus rings that are visible but not loud */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Tooltips (pure CSS, also open on keyboard focus) */
+.tip { position: relative; }
+.tip > .tip-body {
+  pointer-events: none; position: absolute; z-index: 40; left: 50%; bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px); opacity: 0; width: max-content; max-width: 260px;
+  background: #111827; color: #f9fafb; font-size: 12px; line-height: 1.45; font-weight: 400;
+  padding: 8px 10px; border-radius: 8px; box-shadow: var(--shadow-pop); text-transform: none; letter-spacing: 0;
+  transition: opacity .12s ease, transform .12s ease; white-space: normal; text-align: left;
+}
+.tip:hover > .tip-body, .tip:focus-within > .tip-body { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .chev { transform: rotate(90deg); }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
