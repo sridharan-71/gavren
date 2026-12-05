@@ -8,10 +8,10 @@ import type { Me } from "@/contracts";
 const NAV = [
   { href: "/", label: "Home", short: "Home", Icon: Gauge },
   { href: "/orders", label: "Orders", short: "Orders", Icon: Package },
-  { href: "/log", label: "Daily log", short: "Log", Icon: ClipboardList },
-  { href: "/inspect", label: "Inspect", short: "Inspect", Icon: ClipboardCheck },
+  { href: "/log", label: "Daily production", short: "Log", Icon: ClipboardList },
+  { href: "/inspect", label: "Quality checks", short: "Quality", Icon: ClipboardCheck },
   { href: "/setup", label: "Setup", short: "Setup", Icon: SlidersHorizontal },
-  { href: "/reliability", label: "Reliability", short: "Record", Icon: ShieldCheck },
+  { href: "/reliability", label: "Track record", short: "Record", Icon: ShieldCheck },
 ];
 const MORE = [
   { href: "/hubs", label: "Hubs & WhatsApp", Icon: Users },
@@ -108,7 +108,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-[1240px]">{children}</div>
       </main>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         {NAV.map(({ href, short, Icon }) => {
           const on = isOn(path, href);
           return (

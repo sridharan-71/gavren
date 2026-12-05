@@ -8,7 +8,7 @@ import { SEV_TONE } from "./SpecItemsCard";
 
 export function LotsCard({ lots, onChanged }: { lots: LotView[]; onChanged: () => void }) {
   return (
-    <Card title="Inspected lots" subtitle="Newest first. Each decision follows the stored sampling plan." pad={lots.length === 0}>
+    <Card title="Batches checked" subtitle="Newest first. Each result follows the sampling plan shown when it was checked." pad={lots.length === 0}>
       {lots.length === 0 ? (
         <EmptyState icon={<ClipboardCheck className="h-5 w-5" />} title="No lots inspected yet" text="Inspect a lot at the hub before it ships." />
       ) : (
@@ -17,8 +17,8 @@ export function LotsCard({ lots, onChanged }: { lots: LotView[]; onChanged: () =
             <li key={l.id}>
               <Disclosure
                 title={<span className="flex flex-wrap items-center gap-2">
-                  <Badge tone={l.result === "accepted" ? "ok" : l.result === "rejected" ? "bad" : "neutral"}>{l.result}</Badge>
-                  {l.hubName} · lot {l.plan.lotSize} · checked {l.plan.sampleSize}
+                  <Badge tone={l.result === "accepted" ? "ok" : l.result === "rejected" ? "bad" : "neutral"}>{l.result === "accepted" ? "Passed" : l.result === "rejected" ? "Failed" : "Pending"}</Badge>
+                  {l.hubName}: {l.plan.sampleSize} checked from a batch of {l.plan.lotSize}
                   {l.dataOrigin === "synthetic" && <Badge tone="info">Synthetic demo data</Badge>}
                 </span>}
                 subtitle={<span className="num">{fmtDateTime(l.inspectedAt)} · Critical {l.counts.critical} · Major {l.counts.major} · Minor {l.counts.minor} · {l.photoIds.length} photo{l.photoIds.length === 1 ? "" : "s"}</span>}>

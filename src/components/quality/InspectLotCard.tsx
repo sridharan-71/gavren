@@ -23,6 +23,8 @@ function Stepper({ value, onChange, label }: { value: number; onChange: (v: numb
   );
 }
 
+const SEV_HELP = { critical: "Unsafe or unusable", major: "Buyer would likely return it", minor: "Small visible flaw" } as const;
+
 export function InspectLotCard({ orderId, hubs, items, onSaved }: { orderId: string; hubs: HubSummary[]; items: SpecItem[]; onSaved: () => void }) {
   const toast = useToast();
   const [hubId, setHubId] = useState(hubs[0]?.id ?? "");
@@ -62,51 +64,53 @@ export function InspectLotCard({ orderId, hubs, items, onSaved }: { orderId: str
   if (saved) {
     const ok = saved.result === "accepted";
     return (
-      <Card title="Inspection result" subtitle={`${saved.hubName} · lot of ${saved.plan.lotSize}, ${saved.plan.sampleSize} pieces checked`}>
+      <Card title="Inspection result" subtitle={`${saved.hubName}: ${saved.plan.sampleSize} pieces checked from a batch of ${saved.plan.lotSize}`}>
         <div className={`flex items-center gap-3 rounded-xl px-4 py-4 ${ok ? "bg-ok-50 text-ok" : "bg-bad-50 text-bad"}`}>
           {ok ? <CheckCircle2 className="h-8 w-8 shrink-0" aria-hidden /> : <XCircle className="h-8 w-8 shrink-0" aria-hidden />}
-          <div><div className="text-xl font-semibold">{ok ? "Accept the lot" : "Reject the lot"}</div><div className="text-[13px]">Decided by the sampling plan below.</div></div>
+          <div><div className="text-xl font-semibold">{ok ? "Batch passed" : "Batch failed"}</div><div className="text-[13px]">{ok ? "Faulty pieces stayed within the limits." : "Too many faulty pieces for this batch size."} Reasons:</div></div>
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink">{saved.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
         <div className="mt-4"><PhotoUpload lot={saved} onUploaded={onSaved} /></div>
-        <div className="mt-4"><Btn onClick={reset}>Inspect another lot</Btn></div>
+        <div className="mt-4"><Btn onClick={reset}>Check another batch</Btn></div>
       </Card>
     );
   }
 
   return (
-    <Card title="Inspect a lot" subtitle="Step 1: set the lot. Step 2: check the sample. Step 3: count faulty pieces.">
+    <Card title="Check a batch" subtitle="1. Choose the hub and batch size. 2. Check the number of pieces shown. 3. Count the faulty pieces.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Hub"><HubSelect hubs={hubs} value={hubId} onChange={(v) => { setHubId(v); setCounts({}); }} /></Field>
-        <Field label="Lot size (pieces ready to ship)">
+        <Field label="Batch size (pieces ready to ship)">
           <input type="number" inputMode="numeric" min={2} max={MAX_LOT} value={Number.isFinite(lotSize) ? lotSize : ""}
             onChange={(e) => setLotSize(parseInt(e.target.value, 10))}
             className="num h-11 w-full rounded-lg border border-line bg-white px-2.5 text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
         </Field>
         <div>
-          <span className="mb-1.5 block text-[13px] font-medium text-ink">AQL for major defects</span>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink">Strictness for major faults (AQL)</span>
           <Segmented ariaLabel="AQL major" value={major} onChange={setMajor} options={AQL_OPTS} />
         </div>
         <div>
-          <span className="mb-1.5 block text-[13px] font-medium text-ink">AQL for minor defects</span>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink">Strictness for minor faults (AQL)</span>
           <Segmented ariaLabel="AQL minor" value={minor} onChange={setMinor} options={AQL_OPTS} />
         </div>
       </div>
-      <p className="mt-2 text-[12px] text-muted">Use the AQL agreed with the buyer. Lower AQL = stricter.</p>
+      <p className="mt-2 text-[12px] text-muted">Use the level agreed with the buyer. A lower number is stricter.</p>
 
       <div className="mt-4 rounded-xl border border-accent/20 bg-accent-50 p-4">
         {plan ? (
           <>
-            <div className="text-[13px] text-accent-600">Sampling plan · ISO 2859-1, normal inspection, level II · code letter {plan.codeLetter}</div>
+            <div className="text-[13px] text-accent-600">From the ISO 2859-1 sampling standard (normal inspection, level II, code letter {plan.codeLetter})</div>
             <div className="mt-1 text-2xl font-semibold text-ink">Check {plan.sampleSize} piece{plan.sampleSize === 1 ? "" : "s"}{plan.sampleSize === plan.lotSize ? " (every piece)" : ""}</div>
-            <div className="mt-1 text-[13px] text-muted">Pick them at random from the whole lot, not from the top.</div>
+            <div className="mt-1 text-[13px] text-muted">Pick them at random from the whole batch, not only from the top.</div>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[13px]">
               {(["critical", "major", "minor"] as const).map((k) => (
                 <div key={k} className="rounded-lg bg-white px-2 py-2 ring-1 ring-line">
                   <div className="font-semibold capitalize text-ink">{k}</div>
-                  <div className="num text-ok">Accept ≤ {plan.accept[k]}</div>
-                  <div className="num text-bad">Reject ≥ {plan.reject[k]}</div>
-                  <div className="text-[11px] text-subtle">{k === "critical" ? "Enterprise policy" : `AQL ${fmtAql(plan.aql[k])}`}</div>
+                  <div className="text-[11px] leading-tight text-muted">{SEV_HELP[k]}</div>
+                  <div className="num mt-1.5 text-ok">Pass with up to {plan.accept[k]}</div>
+                  <div className="num text-bad">Fail at {plan.reject[k]} or more</div>
+                  <div className={`num mt-1 text-[12px] font-semibold ${totals[k] >= plan.reject[k] ? "text-bad" : "text-ok"}`}>Found so far: {totals[k]}</div>
+                  <div className="text-[11px] text-subtle">{k === "critical" ? "Our policy: zero tolerance" : `AQL ${fmtAql(plan.aql[k])}`}</div>
                 </div>
               ))}
             </div>
@@ -120,7 +124,7 @@ export function InspectLotCard({ orderId, hubs, items, onSaved }: { orderId: str
           <div className="mb-2 text-[13px] font-semibold text-ink">Faulty pieces found in the sample</div>
           <p className="mb-3 text-[12px] text-muted">Count each faulty piece once, under its most serious defect.</p>
           {hubItems.length === 0 ? (
-            <Alert tone="info" title="No spec items for this hub">Add what to check in “What to check” below. Without spec items the lot can only be recorded with zero defects.</Alert>
+            <Alert tone="info" title="Nothing to check is listed for this hub yet">Add the faults to look for in “What to check” below. Until then the batch can only be recorded with zero faults.</Alert>
           ) : (
             <ul className="space-y-2">
               {hubItems.map((i) => (
@@ -132,7 +136,7 @@ export function InspectLotCard({ orderId, hubs, items, onSaved }: { orderId: str
             </ul>
           )}
           <div className="mt-3 text-[13px] text-muted num">Critical {totals.critical} · Major {totals.major} · Minor {totals.minor}</div>
-          {tooMany && <div className="mt-2"><Alert tone="warn" title="More faulty pieces than pieces checked">The sample has {plan.sampleSize} pieces.</Alert></div>}
+          {tooMany && <div className="mt-2"><Alert tone="warn" title="More faulty pieces than pieces checked">You only check {plan.sampleSize} pieces.</Alert></div>}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Inspected by (role or team, no personal names needed)"><TextInput value={inspector} maxLength={60} placeholder="e.g. Hub A quality check" onChange={(e) => setInspector(e.target.value)} className="h-11" /></Field>
           </div>

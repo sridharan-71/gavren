@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { fmt } from "@/engine/calendar";
 import { n as fmtN } from "@/lib/display";
 
-const C = { accent: "#4169e1", ink: "#111827", muted: "#6b7280", grid: "#eef0f3", line: "#e5e7eb", ok: "#2f7d55", warn: "#b26b00", bad: "#b4372f", today: "#5b4bb7" };
+const C = { accent: "#33449a", ink: "#1b2230", muted: "#5f6877", grid: "#eef0f3", line: "#e5e7eb", ok: "#2f7d55", warn: "#b26b00", bad: "#b4372f", today: "#5b4bb7" };
 
 function useHover() {
   const ref = useRef<SVGSVGElement>(null);

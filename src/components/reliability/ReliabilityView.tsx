@@ -23,7 +23,7 @@ export function ReliabilityView() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Reliability record" subtitle="How often promises were kept, and how good the promised chances were." />
+      <PageHeader title="Delivery track record" subtitle="How often we kept our promises, and whether our forecasts can be trusted." />
       {data?.summary.synthetic && <SynthBanner />}
       {err && <Alert title="Could not load the reliability record">{err}</Alert>}
       {!data && !err && <Skeleton className="h-40" />}
@@ -31,6 +31,8 @@ export function ReliabilityView() {
         const s = data.summary;
         return (
           <>
+            <PlainAnswers records={data.records} summary={s} />
+            <h2 className="pt-2 text-lg font-semibold text-ink">The numbers behind it</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Stat label="Orders closed" value={`${s.closed} of ${s.orders}`} sub="Closed = delivery recorded" />
               <Stat label="Delivered on time and in full" value={pct(s.onTime.rate)} sub={ci(s.onTime.wilson95)} />
@@ -102,6 +104,47 @@ export function ReliabilityView() {
           <li><b>Brier score:</b> average of (promised chance − outcome)², where outcome is 1 for on time and 0 otherwise. Shown only from 5 closed orders.</li>
         </ul>
       </Card>
+    </div>
+  );
+}
+
+/** The three questions a non-specialist asks, answered in sentences from the same records. */
+function PlainAnswers({ records, summary }: { records: ReliabilityRecord[]; summary: ReliabilitySummary }) {
+  const closed = records.filter((r) => r.onTime !== null);
+  const onTime = closed.filter((r) => r.onTime).length;
+  // Same rule as the defect rate below: closed orders only.
+  const inspected = closed.reduce((a, r) => a + r.unitsInspected, 0);
+  const defects = closed.reduce((a, r) => a + r.defectsFound, 0);
+  const promised = closed.length ? closed.reduce((a, r) => a + r.promisedPOnTime, 0) / closed.length : null;
+  const actual = closed.length ? onTime / closed.length : null;
+  const gap = promised !== null && actual !== null ? actual - promised : null;
+  const verdict = gap === null ? null : gap < -0.1 ? "Our forecasts were too hopeful: fewer orders arrived on time than we predicted." : gap > 0.1 ? "Our forecasts were too cautious: more orders arrived on time than we predicted." : "Our forecasts matched what happened.";
+  const Q = ({ q, children }: { q: string; children: React.ReactNode }) => (
+    <div className="rounded-xl border border-line bg-card p-5"><h2 className="text-[15px] font-medium text-muted">{q}</h2><div className="mt-2 text-ink">{children}</div></div>
+  );
+  if (!closed.length) return <Q q="How often did we deliver on time?"><p className="text-[15px]">No orders have been delivered yet. The record starts with the first delivery.</p></Q>;
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Q q="How often did we deliver on time?">
+        <p className="num text-[28px] font-semibold leading-tight">{onTime} of {closed.length} orders</p>
+        <p className="mt-1 text-[14px] text-muted">arrived on time and in full.</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Each delivered order">
+          {closed.map((r) => <li key={r.orderId} title={`Due ${fmtDay(r.deadline)}: ${r.onTime ? "on time" : "late or short"}`} className={`h-4 w-4 rounded-full ${r.onTime ? "bg-ok" : "bg-bad"}`}><span className="sr-only">{r.onTime ? "On time" : "Late or short"}</span></li>)}
+        </ul>
+      </Q>
+      <Q q="How good was the quality?">
+        {inspected ? <>
+          <p className="num text-[28px] font-semibold leading-tight">{defects ? `1 in ${Math.round(inspected / defects)}` : "None"}</p>
+          <p className="mt-1 text-[14px] text-muted">{defects ? `pieces checked had a defect (${defects} of ${inspected.toLocaleString("en-IN")} checked in delivered orders).` : `of ${inspected.toLocaleString("en-IN")} pieces checked in delivered orders had a defect.`}</p>
+        </> : <p className="text-[15px]">No pieces have been inspected yet.</p>}
+      </Q>
+      <Q q="Were our forecasts right?">
+        {promised !== null && actual !== null && <>
+          <p className="text-[15px] leading-relaxed">On average we said <b>{pct(promised)}</b> chance of on time. <b>{pct(actual)}</b> actually arrived on time.</p>
+          <p className="mt-2 text-[15px] font-medium">{verdict}</p>
+          <p className="mt-2 text-[13px] text-muted">Based on only {closed.length} orders{summary.synthetic ? " of synthetic data" : ""}, so this can change a lot with the next few orders.</p>
+        </>}
+      </Q>
     </div>
   );
 }

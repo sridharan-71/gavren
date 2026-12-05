@@ -39,7 +39,7 @@ export function SpecItemsCard({ orderId, hubs, items, onSaved }: { orderId: stri
   };
 
   return (
-    <Card title="What to check (spec items)" subtitle="Defects the inspector looks for, per hub. Agree these with the buyer.">
+    <Card title="What to check" subtitle="The faults inspectors look for at each hub. Agree these with the buyer.">
       <div className="space-y-4">
         {hubs.map((h) => {
           const mine = items.filter((i) => i.hubId === h.id);
@@ -60,7 +60,7 @@ export function SpecItemsCard({ orderId, hubs, items, onSaved }: { orderId: stri
           );
         })}
         <div className="rounded-lg border border-dashed border-line p-3">
-          <div className="mb-2 text-[13px] font-semibold text-ink">Add a spec item</div>
+          <div className="mb-2 text-[13px] font-semibold text-ink">Add a fault to check</div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Hub"><HubSelect hubs={hubs} value={hubId} onChange={setHubId} /></Field>
             <Field label="Defect to check"><TextInput value={label} maxLength={120} placeholder="e.g. Crack in rim" onChange={(e) => setLabel(e.target.value)} className="h-11" /></Field>
@@ -72,7 +72,7 @@ export function SpecItemsCard({ orderId, hubs, items, onSaved }: { orderId: stri
             <Field label="Description (optional)"><TextInput value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} className="h-11" /></Field>
           </div>
           {err && <div className="mt-3"><Alert title="Not saved">{err}</Alert></div>}
-          <div className="mt-3"><Btn onClick={add} disabled={busy || !label.trim() || !hubId}>Add spec item</Btn></div>
+          <div className="mt-3"><Btn onClick={add} disabled={busy || !label.trim() || !hubId}>Add fault</Btn></div>
         </div>
       </div>
     </Card>
