@@ -163,10 +163,11 @@ export function Ladder({ rows, running, applied, onToggle, base, fromToday = fal
       {!rows ? <div className="space-y-2 p-5">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div> : (
         <>
           <div className="flex items-center gap-6 border-b border-line-soft bg-bg/60 px-5 py-2.5 text-[13px] text-muted">
-            <span>Current plan</span>
+            <span>Current plan, on these test runs</span>
             <span className="num font-semibold text-ink">{pctShort(base.pOnTime)}</span>
             <span className="num">safe {n(safeQty(base.qSafe))}</span>
             <span className="num">safe date {fmt(base.p80)}</span>
+            <span className="ml-auto text-[12px] text-subtle">The forecast at the top uses its own 2,000 runs, so it can differ by a few points.</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px]">

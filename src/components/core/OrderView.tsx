@@ -149,7 +149,7 @@ function Overview({ detail, allAccepted, accepted, goTo }: { detail: OrderDetail
           <div className={`mt-6 rounded-lg border-l-4 px-4 py-3 ${tone === "ok" ? "border-ok bg-ok-50" : tone === "warn" ? "border-warn bg-warn-50" : "border-bad bg-bad-50"}`}>
             <div className="text-[13px] font-semibold text-ink">{latest.kind === "repromise" ? "Why the forecast changed" : "What this means"}</div>
             <p className="mt-1 text-[15px] leading-relaxed text-ink">{latest.reason}</p>
-            {latest.kind === "repromise" && tone !== "ok" && <p className="mt-1.5 text-[14px] text-ink">We may need more time or extra workers. <button className="font-medium text-accent underline" onClick={() => document.getElementById("details")?.scrollIntoView({ behavior: "smooth" })}>See what would help most</button></p>}
+            {latest.kind === "repromise" && tone !== "ok" && <p className="mt-1.5 text-[14px] text-ink">We may need more time or extra workers. <button className="font-medium text-accent underline" onClick={() => { const d = document.querySelector<HTMLDetailsElement>("#details details"); if (d) d.open = true; setTimeout(() => (document.getElementById("help-most") ?? document.getElementById("details"))?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}>See what would help most</button></p>}
           </div>
         )}
 
@@ -168,7 +168,7 @@ function Overview({ detail, allAccepted, accepted, goTo }: { detail: OrderDetail
           </div>
         </dl>
         <p className="mt-5 text-[15px] text-ink"><b className="font-semibold">Recommendation:</b> {DECISION[latest.decision] ?? latest.offerLabel} <span className="text-muted">({latest.offerLabel})</span></p>
-        <p className="mt-2 text-xs text-muted">A forecast, not a guarantee. Calculated {fmtWhen(latest.createdAt)} from {n(latest.runs)} simulated futures{latest.loggedDays ? ` and ${latest.loggedDays} days of real production` : ""}.</p>
+        <p className="mt-2 text-xs text-muted">A forecast, not a guarantee. Calculated {fmtWhen(latest.createdAt)} from {n(latest.runs)} simulated futures{latest.loggedDays ? ` and ${latest.loggedDays} logged days of production` : ""}.</p>
       </section>
 
       {history.length >= 2 && (

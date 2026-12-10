@@ -147,7 +147,7 @@ function Stored({ latest, detail, busy, err, compute, pick, setPick, hasLogs, ed
         </Card>
       )}
 
-      {editable && ladderBase.data && <Ladder rows={ladder.data} running={ladder.running || !!busy} base={ladderBase.data} applied={latest.levers} onToggle={toggle} fromToday={kind === "repromise"} />}
+      {editable && ladderBase.data && <div id="help-most" className="scroll-mt-28"><Ladder rows={ladder.data} running={ladder.running || !!busy} base={ladderBase.data} applied={latest.levers} onToggle={toggle} fromToday={kind === "repromise"} /></div>}
 
       <Disclosure title="Charts and reasoning" subtitle="Where production is delayed, kits over time, and why this result">
         <div className="space-y-5">

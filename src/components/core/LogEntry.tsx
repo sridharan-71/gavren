@@ -14,7 +14,7 @@ import { RefTag } from "./bits";
 const CODES: HubCode[] = ["A", "B", "C"];
 type V = { present: number; done: number; rejected: number; starved: boolean };
 const LBL = {
-  en: { present: "Workers present", done: "Pieces finished", rej: "Pieces rejected", good: "Good pieces", starved: "No work today (waiting for material or parts)", mat: "Usable material received", packed: "Complete kits packed today", save: "Save numbers", day: "1. Choose the day", hub: "2. Choose your hub", all: "All hubs", step: "Step", saved: "Saved", fix: "Rejected cannot be more than finished." },
+  en: { present: "Workers present", done: "Pieces finished", rej: "Pieces rejected", good: "Good pieces", starved: "Ran out of work today (waiting for material or parts)", mat: "Usable material received", packed: "Complete kits packed today", save: "Save numbers", day: "1. Choose the day", hub: "2. Choose your hub", all: "All hubs", step: "Step", saved: "Saved", fix: "Rejected cannot be more than finished." },
   ta: { present: "வந்தவர்கள்", done: "முடிந்தவை", rej: "நிராகரிப்பு", good: "நல்லவை", starved: "வேலை இல்லை", mat: "பெற்ற பொருள் (பயன்படும்)", packed: "இன்று பேக் செய்த கிட்கள்", save: "பதிவை சேமி", day: "1. நாள்", hub: "2. மையம்", all: "அனைத்தும்", step: "படி", saved: "சேமிக்கப்பட்டது", fix: "நிராகரிப்பு முடிந்தவையை விட அதிகமாக இருக்கக்கூடாது." },
 };
 

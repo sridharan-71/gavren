@@ -32,7 +32,7 @@ export function BuyerOrderPage({ view }: { view: BuyerOrderView }) {
         <p className="num mt-2 text-[16px] text-ink">{view.qty.toLocaleString("en-IN")} kits, due <b className="font-semibold">{day(view.deadline)}</b></p>
       </header>
 
-      <Section title="Will it arrive on time?" note={view.promise ? `Updated ${when(view.promise.updatedAt)}. This is a forecast from real production numbers, not a guarantee.` : undefined}>
+      <Section title="Will it arrive on time?" note={view.promise ? `Updated ${when(view.promise.updatedAt)}. This is a forecast from logged production numbers, not a guarantee.` : undefined}>
         {view.promise && st ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-end gap-x-4 gap-y-2">

@@ -39,7 +39,9 @@ export function repromiseReason(o: {
   parts.push(`Re-promise from ${o.loggedDays} logged working day${o.loggedDays === 1 ? "" : "s"} up to ${fmt(o.lastLogDate)} (${n(o.packed)} of ${n(o.qty)} kits packed).`);
   if (o.prev) {
     const moved = Math.round((o.out.pOnTime - o.prev.pOnTime) * 100);
-    const qtyMove = `safe quantity ${n(safeQty(o.prev.qSafe))} → ${n(safeQty(o.out.qSafe))} kits`;
+    const qtyMove = safeQty(o.prev.qSafe) === safeQty(o.out.qSafe)
+      ? `safe quantity stays at ${n(safeQty(o.out.qSafe))} kits`
+      : `safe quantity ${n(safeQty(o.prev.qSafe))} → ${n(safeQty(o.out.qSafe))} kits`;
     const same = moved === 0 || pct(o.prev.pOnTime) === pct(o.out.pOnTime); // e.g. both display as "over 95%"
     parts.push(same
       ? `On-time chance is unchanged at ${pct(o.out.pOnTime)}; ${qtyMove}.`
